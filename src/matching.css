@@ -1,0 +1,127 @@
+.matching .fields {
+  grid-template-columns: minmax(0, 2fr) minmax(160px, 1fr);
+}
+.match-spec,
+.match-source,
+.match-choices button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.match-spec,
+.match-bill small {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.match-spec,
+.match-bill .row {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 14px;
+}
+.match-source {
+  color: var(--accent);
+  font-weight: 580;
+}
+.match-source:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.matching .match-note {
+  font-size: 15px;
+  margin: 10px 0 0;
+}
+.matching .panel > h3:first-child {
+  margin-bottom: 14px;
+}
+.matching .readout {
+  margin: 0;
+  border: none;
+  padding: 16px 0 4px;
+}
+.matching .panel > h3:not(:first-child) {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+  margin-top: 22px;
+}
+.match-choices {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.match-choices button {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px 12px;
+  flex-direction: column;
+  text-align: center;
+}
+.match-choices button:hover,
+.match-choices button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: #30221e;
+  color: var(--accent);
+}
+.match-choices button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.match-choices strong {
+  display: block;
+  margin: 4px 0;
+  font-size: 18px;
+}
+.match-bill {
+  padding: 18px;
+  border-radius: 12px;
+  background: var(--bg);
+}
+.match-bill strong {
+  color: var(--accent);
+  font-size: 23px;
+}
+.match-bill p {
+  margin: 8px 0;
+}
+.matching ol {
+  padding-left: 1.5em;
+  line-height: 1.7;
+  margin-bottom: 0;
+  color: #d3d3d8;
+}
+.matching li {
+  padding-left: 0.4em;
+  margin-top: 10px;
+}
+.matching li::marker {
+  font-weight: 700;
+  color: var(--accent);
+}
+@media (max-width: 620px) {
+  .matching .fields,
+  .match-choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .match-choices button {
+    flex-direction: row;
+    text-align: left;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+  .match-choices button span:last-child {
+    margin-left: auto;
+    font-size: 15px;
+  }
+  .match-choices strong {
+    font-size: 16px;
+    margin-bottom: 0;
+  }
+  .matching .panel p,
+  .matching ol {
+    font-size: 15px;
+  }
+  .match-bill {
+    padding: 14px;
+  }
+}
