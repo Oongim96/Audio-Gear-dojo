@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Check, Info, Search } from "lucide-react";
+import { Info, Search } from "lucide-react";
 import { categories } from "./gear";
 import { glossary, requiredOutput, setups } from "./audio";
-import { Title, Flow, includes, Save } from "./shared";
+import { Title, Flow, includes, Save, Checklist } from "./shared";
+import { SetupLink } from "./Moonriver.jsx";
 import Listening from "./Listening.jsx";
 import Matching from "./Matching.jsx";
 import { headphones } from "./matching";
@@ -47,6 +48,7 @@ export function Gear({ category, tier, target }) {
         <a href="#brands">브랜드 도감</a>
         <a href="#lab/match">장비 조합</a>
       </div>
+      <SetupLink />
       <label className="field">
         장비 종류
         <select
@@ -327,19 +329,13 @@ function Calculator() {
 }
 function Connections() {
   const [index, select] = useState(1);
-  const [checked, update] = useState([]);
   const { flow, steps } = setups[index];
   return (
     <>
+      <SetupLink />
       <label className="field">
         어떤 장비를 연결하나요?
-        <select
-          value={index}
-          onChange={(e) => {
-            select(+e.target.value);
-            update([]);
-          }}
-        >
+        <select value={index} onChange={(e) => select(+e.target.value)}>
           {setups.map(({ name }, i) => (
             <option key={name} value={i}>
               {name}
@@ -348,34 +344,7 @@ function Connections() {
         </select>
       </label>
       <Flow items={flow} />
-      <div className="row">
-        <h3>
-          연결 순서 · {checked.length} / {steps.length}
-        </h3>
-        <button onClick={() => update([])}>다시 시작</button>
-      </div>
-      {steps.map((step, i) => (
-        <label key={i} className="check">
-          <input
-            type="checkbox"
-            checked={checked.includes(i)}
-            onChange={(e) =>
-              update(
-                e.target.checked
-                  ? [...checked, i]
-                  : checked.filter((k) => k !== i),
-              )
-            }
-          />
-          {step}
-        </label>
-      ))}
-      {checked.length === steps.length && (
-        <aside>
-          <Check />
-          모든 단계를 확인했어요. 셋업을 바꿀 때도 음량부터 낮춰 주세요.
-        </aside>
-      )}
+      <Checklist key={index} steps={steps} />
     </>
   );
 }

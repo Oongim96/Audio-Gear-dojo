@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowLeft, ChevronRight, ExternalLink, Search } from "lucide-react";
 import { brands, brandCategories, filterBrands } from "./brands.js";
 import { Title } from "./shared";
+import { SetupLink } from "./Moonriver.jsx";
 import "./brands.css";
 
 function BrandList({ items, title }) {
@@ -51,6 +52,7 @@ function BrandProfile({ brand }) {
               {name} 공식 자료 <ExternalLink size={16} />
             </a>
           </section>
+          {(name === "MOONDROP" || name === "Beyerdynamic") && <SetupLink />}
           <h2>대표 라인업</h2>
           <p>
             이 제품군 안에서 용도와 예산에 따라 고른 예시예요. 출시 순서나 음질

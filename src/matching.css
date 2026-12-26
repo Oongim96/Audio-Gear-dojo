@@ -48,7 +48,7 @@
 .match-choices {
   display: grid;
   gap: 10px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .match-choices button {
   background: var(--panel);
@@ -98,6 +98,11 @@
   font-weight: 700;
   color: var(--accent);
 }
+@media (max-width: 780px) {
+  .match-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 620px) {
   .matching .fields,
   .match-choices {
@@ -109,7 +114,7 @@
     gap: 12px;
     padding: 12px 14px;
   }
-  .match-choices button span:last-child {
+  .match-choices button span + span {
     margin-left: auto;
     font-size: 15px;
   }

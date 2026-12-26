@@ -67,6 +67,9 @@ test("search combines Korean names, model numbers, history and category filters"
   assert.deepEqual(names("SHP 9500"), ["Philips"]);
   assert.deepEqual(names("워크맨", "소스기기"), ["Sony"]);
   assert.deepEqual(names("ak100", "소스기기"), ["Astell&Kern"]);
+  assert.deepEqual(names("아리아2", "이어폰"), ["MOONDROP"]);
+  assert.deepEqual(names("문리버3", "DAC·앰프 일체형"), ["MOONDROP"]);
+  assert.deepEqual(names("770 100주년", "헤드폰"), ["Beyerdynamic"]);
   assert.deepEqual(names("젠하이저", "액티브 스피커"), []);
   assert.deepEqual(filterBrands("  "), brands);
 });

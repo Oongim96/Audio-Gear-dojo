@@ -4,12 +4,18 @@ import {
   Info,
   Laptop,
   SlidersHorizontal,
+  AudioLines,
   Usb,
 } from "lucide-react";
 import { estimate, headphones, outputs } from "./matching.js";
 import "./matching.css";
 
-const icons = { direct: Laptop, ka11: Usb, k7: SlidersHorizontal };
+const icons = {
+  direct: Laptop,
+  ka11: Usb,
+  k7: SlidersHorizontal,
+  moonriver: AudioLines,
+};
 const format = (value) =>
   value.toLocaleString("ko-KR", { maximumSignificantDigits: 3 });
 const budget = ([low, high]) => (high ? `${low}~${high}만 원` : "0원");
@@ -43,6 +49,24 @@ function comparisonNote({ rating, meetsPeak, required }, ohms, output, power) {
 }
 
 function Comparison({ output, ohms, result, power, setPower }) {
+  if (output.lineOut)
+    return (
+      <>
+        <div className="match-spec">
+          <span>Line Out · {output.lineOut}</span>
+          <Source item={output} />
+        </div>
+        <p role="status">
+          제조사의 라인 출력 전압은 {ohms} Ω을 연결했을 때의 보장 출력이
+          아니에요. 같은 부하에서의 전력 자료가 없어 충족 여부는 단정하지
+          않아요. 우선 3.5 mm로 시작해 편안한 크기에서 소리가 깨지지 않는지
+          확인하세요.
+        </p>
+        <a className="related" href="#gear/moonriver">
+          문리버 3 연결과 기기 교체 순서 보기 →
+        </a>
+      </>
+    );
   return (
     <>
       {output.ratings ? (
@@ -96,13 +120,13 @@ export default function Matching({ selected = 0 }) {
     <div className="matching">
       <h2>장비 조합 시뮬레이터</h2>
       <p>
-        헤드폰을 고르면 예시 조합이 열려요. 연결 방식을 바꿔 출력과 비용을
-        비교해 보세요.
+        이어폰이나 헤드폰을 고르면 예시 조합이 열려요. 연결 방식을 바꿔 출력과
+        단자를 비교해 보세요.
       </p>
       <section className="panel">
         <div className="fields">
           <label className="field">
-            헤드폰 모델
+            이어폰 · 헤드폰 모델
             <select value={index} onChange={selectModel}>
               {headphones.map(({ name, ohms }, i) => (
                 <option key={`${name}-${ohms}`} value={i}>
@@ -179,7 +203,7 @@ export default function Matching({ selected = 0 }) {
                 <small>{item.type}</small>
                 <strong>{item.name}</strong>
               </span>
-              <span>{budget(item.price)}</span>
+              {item.price && <span>{budget(item.price)}</span>}
             </button>
           );
         })}
@@ -193,25 +217,27 @@ export default function Matching({ selected = 0 }) {
           power={power}
           setPower={setPower}
         />
-        <div className="match-bill" aria-live="polite">
-          <div className="row">
-            <h3>예상 총비용</h3>
-            <strong>약 {budget(result.total)}</strong>
+        {result.total && (
+          <div className="match-bill" aria-live="polite">
+            <div className="row">
+              <h3>예상 총비용</h3>
+              <strong>약 {budget(result.total)}</strong>
+            </div>
+            <p>
+              {headphone.name} {budget(headphone.price)} + {output.name}{" "}
+              {budget(output.price)} + 기본 케이블·젠더 0원
+            </p>
+            <small>
+              신품 예산용 추정가예요. 실시간 판매가가 아니며 재생 기기, 별도
+              어댑터, 배송비와 세금은 제외했어요.
+            </small>
           </div>
-          <p>
-            헤드폰 {budget(headphone.price)} + {output.name}{" "}
-            {budget(output.price)} + 기본 케이블·젠더 0원
-          </p>
-          <small>
-            신품 예산용 추정가예요. 실시간 판매가가 아니며 재생 기기, 별도
-            어댑터, 배송비와 세금은 제외했어요.
-          </small>
-        </div>
+        )}
         <h3>케이블 연결과 첫 설정</h3>
         <ol>
           <li>재생을 멈추고 음량을 최소로 낮춰요. {output.input}</li>
-          <li>{result.cable}</li>
           <li>{output.setup}</li>
+          <li>{result.cable}</li>
           <li>
             EQ와 음장 효과를 끄고 익숙한 곡을 작게 틀어요. 편안한 만큼만 천천히
             올리고, 소리가 깨지면 낮추세요.

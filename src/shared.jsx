@@ -1,10 +1,10 @@
-import { createContext, useContext } from "react";
-import { Bookmark, ChevronRight } from "lucide-react";
+import { createContext, useContext, useState } from "react";
+import { Bookmark, Check, ChevronRight } from "lucide-react";
 import { chapters } from "./course";
 import { categories } from "./gear";
 import { glossary } from "./audio";
 import { brands } from "./brands";
-import { headphones } from "./matching";
+import { aria2, dt770Limited, headphones } from "./matching";
 
 export const Study = createContext(null);
 export const pad = (n) => String(n).padStart(2, "0");
@@ -20,6 +20,12 @@ export const includes = (text, q) =>
     .includes(q.toLowerCase().replaceAll(/\s/g, ""));
 
 export const directory = [
+  {
+    type: "연결 실습",
+    title: "MOONRIVER 3 · ARIA 2와 DT 770 PRO X 100주년",
+    link: "gear/moonriver",
+    keywords: `수월우 문리버 3 ${aria2.alias} ${dt770Limited.alias} ${dt770Limited.name} 4.4 mm`,
+  },
   { type: "커리큘럼", title: "심화 과정", link: "course/advanced" },
   ...chapters.map(({ title, intro }, i) => ({
     type: "챕터",
@@ -68,10 +74,11 @@ export const directory = [
     link: "lab/match",
     keywords: "헤드폰 앰프 매칭 케이블 예산",
   },
-  ...headphones.map(({ name, ohms }, i) => ({
+  ...headphones.map(({ name, ohms, alias }, i) => ({
     type: "장비 조합",
     title: `${name} · ${ohms} Ω`,
     link: `lab/match/${i}`,
+    keywords: alias,
   })),
   {
     type: "실습실",
@@ -126,6 +133,42 @@ export function Flow({ items }) {
         </span>
       ))}
     </div>
+  );
+}
+
+export function Checklist({ steps }) {
+  const [checked, update] = useState([]);
+  return (
+    <>
+      <div className="row">
+        <h3>
+          연결 순서 · {checked.length} / {steps.length}
+        </h3>
+        <button onClick={() => update([])}>다시 시작</button>
+      </div>
+      {steps.map((step, i) => (
+        <label key={i} className="check">
+          <input
+            type="checkbox"
+            checked={checked.includes(i)}
+            onChange={(e) =>
+              update(
+                e.target.checked
+                  ? [...checked, i]
+                  : checked.filter((k) => k !== i),
+              )
+            }
+          />
+          {step}
+        </label>
+      ))}
+      {checked.length === steps.length && (
+        <aside>
+          <Check />
+          모든 단계를 확인했어요. 셋업을 바꿀 때도 음량부터 낮춰 주세요.
+        </aside>
+      )}
+    </>
   );
 }
 

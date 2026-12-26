@@ -5,6 +5,7 @@ import "pretendard/dist/web/variable/pretendardvariable.css";
 import "./style.css";
 import { Home, Lesson, Curriculum, Progress } from "./Learning";
 import { Lab, Gear, Glossary } from "./Resources";
+import Moonriver from "./Moonriver.jsx";
 import Brands from "./Brands.jsx";
 import { brands } from "./brands";
 import { chapters } from "./course";
@@ -181,7 +182,8 @@ function App() {
     content = <Curriculum index={+a} />;
   if (page === "lesson" && /^\d+$/.test(a) && lessons[+a])
     content = <Lesson id={+a} />;
-  if (page === "gear") {
+  if (page === "gear" && a === "moonriver") content = <Moonriver />;
+  else if (page === "gear") {
     const category = Number.isInteger(+a) && categories[+a] ? +a : 0;
     const tier =
       Number.isInteger(+b) && categories[category].tiers[+b] ? +b : 0;
