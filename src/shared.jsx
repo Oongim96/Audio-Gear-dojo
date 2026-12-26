@@ -3,6 +3,8 @@ import { Bookmark, ChevronRight } from "lucide-react";
 import { chapters } from "./course";
 import { categories } from "./gear";
 import { glossary } from "./audio";
+import { brands } from "./brands";
+import { headphones } from "./matching";
 
 export const Study = createContext(null);
 export const pad = (n) => String(n).padStart(2, "0");
@@ -18,6 +20,7 @@ export const includes = (text, q) =>
     .includes(q.toLowerCase().replaceAll(/\s/g, ""));
 
 export const directory = [
+  { type: "커리큘럼", title: "심화 과정", link: "course/advanced" },
   ...chapters.map(({ title, intro }, i) => ({
     type: "챕터",
     title,
@@ -44,17 +47,44 @@ export const directory = [
         link: `gear/${i}/${t}/${p}`,
       })),
     ),
-    ...cat.brands
-      .filter(
-        (brand) =>
-          !cat.tiers.some((tier) => tier.picks.some((p) => p.brand === brand)),
-      )
-      .map((brand) => ({
-        type: "관련 브랜드",
-        title: `${brand} · ${cat.name}`,
-        link: `gear/${i}/0/brands`,
-      })),
   ]),
+  {
+    type: "장비 가이드",
+    title: "브랜드 도감",
+    link: "brands",
+    keywords: "역사 계보 라인업",
+  },
+  ...brands.map(({ name, alias, topic, lineup }, i) => ({
+    type: "브랜드",
+    title: name,
+    link: `brands/${i}`,
+    keywords: [alias, topic, ...(lineup?.map(([model]) => model) ?? [])].join(
+      " ",
+    ),
+  })),
+  {
+    type: "실습실",
+    title: "장비 조합 시뮬레이터",
+    link: "lab/match",
+    keywords: "헤드폰 앰프 매칭 케이블 예산",
+  },
+  ...headphones.map(({ name, ohms }, i) => ({
+    type: "장비 조합",
+    title: `${name} · ${ohms} Ω`,
+    link: `lab/match/${i}`,
+  })),
+  {
+    type: "실습실",
+    title: "측정 실습",
+    link: "lab/measure",
+    keywords: "주파수 응답 그래프 FR SINAD THD+N 댐핑 팩터 임피던스 룸 모드",
+  },
+  {
+    type: "실습실",
+    title: "청음 · EQ · ABX 블라인드 테스트",
+    link: "lab/listen",
+    keywords: "주파수 듣기 이퀄라이저 체험",
+  },
   {
     type: "실습실",
     title: "헤드폰 출력 계산기",

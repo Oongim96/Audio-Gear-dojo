@@ -3,6 +3,11 @@ import { Check, Info, Search } from "lucide-react";
 import { categories } from "./gear";
 import { glossary, requiredOutput, setups } from "./audio";
 import { Title, Flow, includes, Save } from "./shared";
+import Listening from "./Listening";
+import Matching from "./Matching";
+import { headphones } from "./matching";
+import Measurements from "./Measurements";
+import { brands } from "./brands";
 
 function Tabs({ items, selected, base }) {
   return (
@@ -35,6 +40,13 @@ export function Gear({ category, tier, target }) {
         장비별로 예산을 정하고, 내 환경에 맞는 가성비 추천 TOP 3를 비교해
         보세요.
       </Title>
+      <div className="tabs">
+        <a href="#gear" aria-current="page">
+          예산별 추천
+        </a>
+        <a href="#brands">브랜드 도감</a>
+        <a href="#lab/match">장비 조합</a>
+      </div>
       <label className="field">
         장비 종류
         <select
@@ -68,6 +80,18 @@ export function Gear({ category, tier, target }) {
               <Info size={16} />
               {caution}
             </p>
+            {headphones.map(
+              (headphone, index) =>
+                headphone.name === `${brand} ${model}` && (
+                  <a
+                    key={index}
+                    className="related"
+                    href={`#lab/match/${index}`}
+                  >
+                    {headphone.ohms} Ω 조합 보기 →
+                  </a>
+                ),
+            )}
           </div>
           <Save link={`gear/${category}/${tier}/${i}`} />
         </section>
@@ -80,7 +104,18 @@ export function Gear({ category, tier, target }) {
       </aside>
       <section className="panel brands" id="focus-brands">
         <h3>함께 살펴볼 브랜드 · {item.brands.length}</h3>
-        <p>{item.brands.join("  ·  ")}</p>
+        <div className="brand-links">
+          {item.brands.map((name) => {
+            const index = brands.findIndex((brand) => brand.name === name);
+            return index < 0 ? (
+              <span key={name}>{name}</span>
+            ) : (
+              <a href={`#brands/${index}`} key={name}>
+                {name}
+              </a>
+            );
+          })}
+        </div>
       </section>
     </div>
   );
@@ -128,21 +163,37 @@ export function Glossary({ selected }) {
   );
 }
 
-export function Lab({ setup }) {
+const labTools = [
+  ["", "출력 계산기", Calculator],
+  ["setup", "연결 점검", Connections],
+  ["match", "장비 조합", Matching],
+  ["measure", "측정 실습", Measurements],
+  ["listen", "청음 · EQ", Listening],
+];
+
+export function Lab({ page, model }) {
+  const [active, , Tool] =
+    labTools.find(([key]) => key === page) ?? labTools[0];
   return (
     <div className="narrow">
       <Title label="Audio lab" title="실습실">
-        내 장비의 사양을 읽고 연결 순서를 직접 점검해 보세요.
+        장비의 사양과 연결을 확인하고, 측정값과 실제로 들리는 차이를 비교해
+        보세요.
       </Title>
-      <div className="tabs">
-        <a href="#lab" aria-current={!setup ? "page" : undefined}>
-          출력 계산기
-        </a>
-        <a href="#lab/setup" aria-current={setup ? "page" : undefined}>
-          연결 체크리스트
-        </a>
+      <div className="tabs lab-tabs">
+        {labTools.map(([key, name]) => (
+          <a
+            key={key}
+            href={key ? `#lab/${key}` : "#lab"}
+            aria-current={active === key ? "page" : undefined}
+          >
+            {name}
+          </a>
+        ))}
       </div>
-      {setup ? <Connections /> : <Calculator />}
+      <Tool
+        selected={Number.isInteger(model) && headphones[model] ? model : 0}
+      />
     </div>
   );
 }

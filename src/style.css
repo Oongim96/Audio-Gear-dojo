@@ -328,6 +328,105 @@ main.shell {
 .section-bar {
   margin: 46px 0 21px;
 }
+.course-heading,
+.switcher,
+.plot-key,
+.brand-links {
+  display: flex;
+  align-items: center;
+}
+.course-heading {
+  gap: 18px;
+}
+.switcher {
+  display: inline-flex;
+  gap: 3px;
+  padding: 4px;
+  background: #111214;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+.switcher button {
+  padding: 7px 16px;
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+.switcher button:hover {
+  color: white;
+}
+.switcher [aria-pressed="true"] {
+  color: #fff;
+  background: #37383d;
+}
+.brand-links {
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: 18px;
+  color: #c1c2c7;
+}
+.brand-links a:hover {
+  color: var(--accent);
+}
+.pick .related {
+  margin-top: 12px;
+  font-size: 15px;
+}
+.meters .examples {
+  margin-top: 0;
+}
+.meters .mono {
+  margin-bottom: 12px;
+}
+.meters .examples [aria-pressed="true"] {
+  background: #30221e;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.meters b {
+  color: #ff9569;
+}
+.meter-control {
+  display: block;
+  margin: 24px 0 16px;
+}
+.meter-control input {
+  width: 100%;
+  margin: 12px 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+  display: block;
+  height: 26px;
+}
+.response-plot {
+  width: 100%;
+  margin: 18px 0 12px;
+  fill: none;
+}
+.response-plot text {
+  font-size: 16px;
+  fill: #ceced2;
+}
+.plot-key {
+  font-size: 14px;
+  gap: 18px;
+  color: #d1d2d7;
+}
+.plot-key small {
+  margin-left: auto;
+}
+.plot-key span:before {
+  content: "";
+  width: 20px;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 7px;
+  border-top: 3px solid var(--accent);
+}
+.plot-key span:nth-child(2):before {
+  border-top: 2px dashed #75bcff;
+}
 .section-bar a {
   gap: 4px;
   color: var(--muted);
@@ -340,27 +439,33 @@ main.shell {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 23px;
 }
-.c0 {
+.c0,
+.c9 {
   --tone: #ff8043;
   --surface: #211b19;
 }
-.c1 {
+.c1,
+.c6 {
   --tone: #62b6ff;
   --surface: #151e28;
 }
-.c2 {
+.c2,
+.c10 {
   --tone: #ba92ff;
   --surface: #201b2a;
 }
-.c3 {
+.c3,
+.c8 {
   --tone: #4ddfbc;
   --surface: #142320;
 }
-.c4 {
+.c4,
+.c11 {
   --tone: #fe8497;
   --surface: #291b1f;
 }
-.c5 {
+.c5,
+.c7 {
   --tone: #f6c568;
   --surface: #252218;
 }
@@ -1048,6 +1153,37 @@ body:has(dialog[open]) {
   }
 }
 @media (max-width: 620px) {
+  .tabs.lab-tabs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .lab-tabs a {
+    grid-column: span 2;
+  }
+  .lab-tabs a:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .switcher button {
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+  .course-heading {
+    gap: 10px;
+  }
+  .plot-key {
+    font-size: 12px;
+    gap: 9px;
+  }
+  .plot-key span:before {
+    width: 14px;
+  }
+  .response-plot text {
+    font-size: 20px;
+  }
+  .course-heading h2 {
+    font-size: 20px;
+  }
   .shell {
     width: calc(100% - 36px);
   }
@@ -1249,6 +1385,19 @@ body:has(dialog[open]) {
   }
   .search input::placeholder {
     font-size: 14px;
+  }
+}
+@media (max-width: 365px) {
+  .section-bar .course-heading h2 {
+    font-size: 17px;
+  }
+  .section-bar .switcher button {
+    font-size: 13px;
+    padding: 6px 7px;
+  }
+  .section-bar a {
+    font-size: 13px;
+    gap: 0;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

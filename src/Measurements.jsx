@@ -102,7 +102,7 @@ function FrequencyResponse() {
       <div className="plot-key">
         <span>예시 헤드폰</span>
         <span>타깃</span>
-        <small>dB / Hz</small>
+        <small>세로 dB · 가로 Hz</small>
       </div>
       <Slider
         label="측정 지점"

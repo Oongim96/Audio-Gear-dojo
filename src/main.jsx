@@ -5,6 +5,8 @@ import "pretendard/dist/web/variable/pretendardvariable.css";
 import "./style.css";
 import { Home, Lesson, Curriculum, Progress } from "./Learning";
 import { Lab, Gear, Glossary } from "./Resources";
+import Brands from "./Brands";
+import { brands } from "./brands";
 import { chapters } from "./course";
 import { categories } from "./gear";
 import { Study, Title, Results, directory, lessons, includes } from "./shared";
@@ -85,6 +87,10 @@ function SearchDialog({ close }) {
             <h3>추천 검색어</h3>
             <div className="examples">
               {[
+                "심화",
+                "장비 조합",
+                "블라인드",
+                "브랜드 도감",
                 "DAC",
                 "평판형",
                 "게인",
@@ -153,12 +159,27 @@ function App() {
         : Math.max(0, pending);
   const [page = "home", a, b, target] = route.slice(1).split("/");
   const active =
-    page === "chapter" || page === "lesson" ? "course" : page || "home";
-  let content = <Home />;
-  if (page === "course") content = <Curriculum />;
-  if (page === "chapter" && Number.isInteger(+a) && chapters[+a])
+    page === "chapter" || page === "lesson"
+      ? "course"
+      : page === "brands"
+        ? "gear"
+        : page || "home";
+  let content = (
+    <div className="narrow">
+      <Title label="404" title="페이지를 찾을 수 없어요">
+        레슨 주소를 확인하거나 커리큘럼에서 다시 선택해 주세요.
+      </Title>
+      <a href="#course" className="primary">
+        커리큘럼 보기
+      </a>
+    </div>
+  );
+  if (!page || page === "home") content = <Home />;
+  if (page === "course")
+    content = <Curriculum initialTrack={a === "advanced" ? "심화" : "전체"} />;
+  if (page === "chapter" && /^\d+$/.test(a) && chapters[+a])
     content = <Curriculum index={+a} />;
-  if (page === "lesson" && Number.isInteger(+a) && lessons[+a])
+  if (page === "lesson" && /^\d+$/.test(a) && lessons[+a])
     content = <Lesson id={+a} />;
   if (page === "gear") {
     const category = Number.isInteger(+a) && categories[+a] ? +a : 0;
@@ -166,7 +187,11 @@ function App() {
       Number.isInteger(+b) && categories[category].tiers[+b] ? +b : 0;
     content = <Gear category={category} tier={tier} target={target} />;
   }
-  if (page === "lab") content = <Lab setup={a === "setup"} />;
+  if (page === "brands")
+    content = (
+      <Brands selected={Number.isInteger(+a) && brands[+a] ? +a : undefined} />
+    );
+  if (page === "lab") content = <Lab page={a} model={+b} />;
   if (page === "terms")
     content = <Glossary selected={a === undefined ? undefined : +a} />;
   if (page === "saved" || page === "me")

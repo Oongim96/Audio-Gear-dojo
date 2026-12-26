@@ -189,6 +189,149 @@ function Speakers() {
   ));
 }
 const pi = Math.PI;
+
+function ResponseCurve() {
+  return (
+    <g transform="translate(86 42)">
+      {range(6, (i) => (
+        <path d={`M0 ${20 * i}h228`} opacity=".32" />
+      ))}
+      {range(13, (i) => (
+        <path d={`M${19 * i} 0v100`} opacity=".24" />
+      ))}
+      <path
+        d="M0 52Q44 48 71 57T138 49T175 29T222 75"
+        strokeDasharray="5 5"
+        opacity=".85"
+      />
+      <path
+        d="M0 39Q28 25 59 44T108 60T152 44Q164 25 177 18T193 56L203 41L212 78L220 63L228 83"
+        strokeWidth="2.5"
+      />
+      <circle cx="177" cy="18" r="4" fill="var(--surface)" />
+      <path d="M177 0v100" strokeDasharray="3 4" />
+    </g>
+  );
+}
+
+function Chip() {
+  return (
+    <g transform="translate(200 94) scale(1 .7) rotate(36)">
+      {range(4, (i) => (
+        <g transform={`rotate(${90 * i})`}>
+          {range(10, (j) => (
+            <g transform={`translate(${j * 9 - 40.5} -50)`}>
+              <rect x="-2" y="-12" width="4" height="12" />
+              <path d={`M0-12 v-${(j % 3) * 5 + 6} l${j < 5 ? -10 : 10}-10`} />
+              <circle cx={j < 5 ? -11 : 11} cy={-29 - (j % 3) * 5} r="2" />
+            </g>
+          ))}
+        </g>
+      ))}
+      <rect
+        x="-50"
+        y="-50"
+        width="100"
+        height="100"
+        rx="5"
+        fill="var(--surface)"
+      />
+      <rect x="-45" y="-45" width="90" height="90" rx="6" />
+      <circle cx="-35" cy="-35" r="4" />
+      <text x="-24" y="4" fontSize="22" fontFamily="monospace">
+        DAC
+      </text>
+      {range(3, (i) => (
+        <path d={`M-24 ${13 + 5 * i} h${46 - i * 8}`} />
+      ))}
+    </g>
+  );
+}
+
+function Driver() {
+  return (
+    <g transform="translate(194 93) rotate(-12)">
+      {range(6, (i) => (
+        <g transform={`translate(${i * 32 - 80} 0)`}>
+          <ellipse rx="26" ry="57" fill="var(--surface)" />
+          <ellipse rx="23" ry="52" />
+          {i === 5 ? (
+            range(12, (j) => <path d={`M${j * 3.5 - 19} -26v52`} />)
+          ) : (
+            <ellipse rx={i === 0 ? 10 : 18} ry={i === 0 ? 24 : 41} />
+          )}
+        </g>
+      ))}
+      <path d="M-80-60H80M-80 60H80" strokeDasharray="5 5" opacity=".7" />
+    </g>
+  );
+}
+
+function Turntable() {
+  return (
+    <g transform="translate(201 95) scale(1 .69) rotate(13)">
+      <rect
+        x="-106"
+        y="-76"
+        width="212"
+        height="152"
+        rx="5"
+        fill="var(--surface)"
+      />
+      <rect x="-101" y="-71" width="202" height="142" rx="3" />
+      {range(16, (i) => (
+        <circle cx="-18" r={63 - i * 2.7} opacity={i % 4 ? 0.44 : 1} />
+      ))}
+      <circle cx="-18" r="4" />
+      <path d="M48-46h29M54-58h17v25H54zM63-34V6L42 42" strokeWidth="3" />
+      <path d="M42 34l8 5-12 18-8-5z" fill="var(--surface)" />
+      <circle cx="-83" cy="52" r="8" />
+      <path d="M-69 52h14" />
+    </g>
+  );
+}
+
+function Room() {
+  return (
+    <g transform="translate(200 94) scale(1 .55)">
+      <path d="M0-110 117-28V41L0 118-117 41V-28ZM0-110V-38M-117 41 0-38 117 41M-117-28 0 51 117-28M0 51V118" />
+      {[-1, 1].map((sign) => (
+        <g key={sign} transform={`scale(${sign} 1)`}>
+          <path d="M60-34 0 73 98 29 60-34" strokeDasharray="4 3" />
+          <path
+            d="M44-50l19-14 18 12v45L62 5 44-7zM44-50l18 13 19-15M62-37V5"
+            fill="var(--surface)"
+          />
+          <ellipse cx="53" cy="-20" rx="6" ry="10" />
+        </g>
+      ))}
+      <circle cy="73" r="9" />
+    </g>
+  );
+}
+
+function Analyzer() {
+  return (
+    <g transform="translate(70 95)">
+      {range(44, (i) => {
+        const h =
+          (Math.sin(i * 0.69) * 0.32 + Math.cos(i * 0.28) * 0.3 + 0.72) *
+          Math.sin((i * pi) / 44) *
+          52;
+        return (
+          <path
+            d={`M${i * 6} ${-h}v${h * 2}`}
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+        );
+      })}
+      <circle cx="130" r="66" strokeDasharray="2 5" />
+      <circle cx="130" r="60" opacity=".5" />
+    </g>
+  );
+}
+
 const drawings = [
   <Wave />,
   <Converter />,
@@ -200,6 +343,12 @@ const drawings = [
   <Headset />,
   <Converter recording />,
   <Speakers />,
+  <ResponseCurve />,
+  <Chip />,
+  <Driver />,
+  <Turntable />,
+  <Room />,
+  <Analyzer />,
 ];
 
 export default function Artwork({ index }) {

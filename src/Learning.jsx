@@ -13,18 +13,40 @@ import {
   RotateCcw,
   Signal,
 } from "lucide-react";
-import { chapters } from "./course";
+import { chapters, advancedStart } from "./course";
 import Artwork from "./Artwork";
+import Measurements from "./Measurements";
 import { Study, Save, Flow, Title, lessons, lessonId, pad } from "./shared";
 
 function chapterProgress(c, done) {
   return lessons.filter((item, i) => item.c === c && done.includes(i)).length;
 }
 
+function TrackSwitcher({ track, select, all = false }) {
+  const options = all ? ["전체", "기본", "심화"] : ["기본", "심화"];
+  return (
+    <div className="switcher" role="group" aria-label="학습 과정 선택">
+      {options.map((name) => (
+        <button
+          key={name}
+          aria-pressed={track === name}
+          onClick={() => select(name)}
+        >
+          {name}
+        </button>
+      ))}
+    </div>
+  );
+}
+function trackOf(index) {
+  return index >= advancedStart ? "심화" : "기본";
+}
+
 export function Home() {
   const { done, resume, last } = useContext(Study);
   const lesson = lessons[resume];
   const finished = done.length === lessons.length;
+  const [track, select] = useState(trackOf(lesson.c));
   return (
     <>
       <section className="hero">
@@ -63,13 +85,17 @@ export function Home() {
         </div>
       </section>
       <div className="section-bar">
-        <h2>학습 커리큘럼</h2>
+        <div className="course-heading">
+          <h2>학습 커리큘럼</h2>
+          <TrackSwitcher track={track} select={select} />
+        </div>
         <a href="#course">
           전체 보기 <ChevronRight size={17} />
         </a>
       </div>
       <div className="cards">
         {chapters.map(({ title, lessons }, i) => {
+          if (trackOf(i) !== track) return null;
           const count = chapterProgress(i, done);
           return (
             <article className={`card c${i}`} key={title}>
@@ -98,7 +124,13 @@ export function Home() {
                     ) : (
                       <span className="level">
                         <Signal />
-                        {i < 2 ? "입문" : i < 4 ? "기초" : "응용"}
+                        {i < 2
+                          ? "입문"
+                          : i < 4
+                            ? "기초"
+                            : i < advancedStart
+                              ? "응용"
+                              : "심화"}
                       </span>
                     )}
                   </div>
@@ -147,15 +179,18 @@ export function Progress() {
     </section>
   );
 }
-export function Curriculum({ index }) {
+export function Curriculum({ index, initialTrack = "전체" }) {
+  const [track, select] = useState(initialTrack);
   return (
     <div className="narrow">
       {index === undefined ? (
         <>
           <Title label="Curriculum" title="커리큘럼">
-            6개 챕터 · 24개 레슨 · 약 2시간
+            {chapters.length}개 챕터 · {lessons.length}개 레슨 · 약{" "}
+            {lessons.length * 5}분
           </Title>
           <Progress />
+          <TrackSwitcher track={track} select={select} all />
         </>
       ) : (
         <a href="#course" className="back">
@@ -164,21 +199,28 @@ export function Curriculum({ index }) {
       )}
       {chapters.map(
         (_, i) =>
-          (index === undefined || index === i) && <Chapter key={i} index={i} />,
+          (index === undefined
+            ? track === "전체" || trackOf(i) === track
+            : index === i) && (
+            <Chapter key={i} index={i} standalone={index !== undefined} />
+          ),
       )}
     </div>
   );
 }
-function Chapter({ index }) {
+function Chapter({ index, standalone }) {
   const { done } = useContext(Study);
   const chapter = chapters[index];
+  const Heading = standalone ? "h1" : "h2";
   return (
     <section className={`panel chapter c${index}`}>
       <div className="row">
-        <span className="mono">CHAPTER {pad(index + 1)}</span>
+        <span className="mono">
+          CHAPTER {pad(index + 1)} · {trackOf(index)}
+        </span>
         <Save link={`chapter/${index}`} />
       </div>
-      <h2>{chapter.title}</h2>
+      <Heading>{chapter.title}</Heading>
       <p>{chapter.intro}</p>
       {chapter.lessons.map(({ title }, i) => {
         const id = lessonId(index, i);
@@ -215,12 +257,29 @@ const references = {
     "Genelec · 모니터 스피커 배치",
     "https://www.genelec.com/monitor-placement",
   ],
+  34: ["Audeze · LCD-5 제조사 사양", "https://www.audeze.com/products/lcd-5"],
+};
+
+const practice = {
+  1: ["lab/setup", "연결 체크리스트 열기"],
+  2: ["lab", "출력 계산기로 실습하기"],
+  3: ["lab/listen", "주파수와 EQ 비교하기"],
+  4: ["lab/setup", "연결 체크리스트 열기"],
+  5: ["lab/setup", "연결 체크리스트 열기"],
+  6: ["lab/measure", "측정값 비교하기"],
+  7: ["lab/match", "헤드폰과 앰프 조합하기"],
+  8: ["lab/match", "헤드폰과 앰프 조합하기"],
+  9: ["brands", "브랜드와 제품 계보 살펴보기"],
+  10: ["lab/measure", "측정값 비교하기"],
+  11: ["lab/listen", "EQ·블라인드 청음 실습하기"],
 };
 
 export function Lesson({ id }) {
   const { done, visit, complete } = useContext(Study);
   const [choice, choose] = useState(null);
   const item = lessons[id];
+  const related =
+    id === 34 ? ["lab", "출력 계산기로 실습하기"] : practice[item.c];
   useEffect(() => {
     visit(id);
   }, [id, visit]);
@@ -257,9 +316,10 @@ export function Lesson({ id }) {
         <Lightbulb size={20} />
         {item.tip}
       </aside>
-      {[2, 4, 5].includes(item.c) && (
-        <a className="related" href={item.c === 2 ? "#lab" : "#lab/setup"}>
-          {item.c === 2 ? "출력 계산기로 실습하기" : "연결 체크리스트 열기"}
+      <Measurements lesson={id} />
+      {related && (
+        <a className="related" href={`#${related[0]}`}>
+          {related[1]}
           <ArrowRight size={17} />
         </a>
       )}
