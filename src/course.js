@@ -1,4 +1,6 @@
-export const chapters = [
+import { advanced } from "./advanced.js";
+
+const foundation = [
   {
     title: "오디오의 기초",
     intro:
@@ -751,3 +753,7 @@ export const chapters = [
     ],
   },
 ];
+
+// Keep the original lesson indices stable for existing study records and links.
+export const advancedStart = foundation.length;
+export const chapters = [...foundation, ...advanced];
