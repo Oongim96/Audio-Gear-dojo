@@ -1,0 +1,83 @@
+.setup-link,
+.pair-selector button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: left;
+  line-height: 1.45;
+  font-weight: 620;
+}
+.setup-link {
+  margin-bottom: 24px;
+}
+.setup-link svg,
+.setup-link small,
+.moonriver .lesson-link strong {
+  color: var(--accent);
+}
+.setup-link svg:last-child,
+.moonriver .lesson-link strong {
+  margin-left: auto;
+}
+.setup-link small,
+.pair-selector small,
+.moonriver .lesson-link small {
+  display: block;
+  width: auto;
+  text-align: left;
+}
+.moonriver .title {
+  margin-top: 24px;
+}
+.pair-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.setup-link:hover,
+.pair-selector button:hover,
+.pair-selector [aria-pressed="true"] {
+  border-color: var(--accent);
+  background: #30221e;
+}
+.pair-selector [aria-pressed="true"],
+.pair-selector [aria-pressed="true"] small {
+  color: #ffab88;
+}
+.moonriver .flow {
+  margin: 14px 0;
+}
+.moonriver .panel h2 {
+  font-size: 22px;
+  margin-top: 8px;
+}
+.moonriver .lesson-link {
+  margin-top: 10px;
+}
+.moonriver .lesson-link strong {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.moonriver .lesson-link svg {
+  margin-left: 0;
+}
+.moonriver details .related {
+  margin-bottom: 16px;
+}
+@media (max-width: 600px) {
+  .pair-selector {
+    grid-template-columns: 1fr;
+  }
+  .pair-selector button,
+  .setup-link {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .moonriver .lesson-link {
+    gap: 6px;
+  }
+}

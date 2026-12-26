@@ -11,6 +11,39 @@ const he400se = {
   price: [9, 15],
 };
 
+export const aria2 = {
+  name: "MOONDROP ARIA 2",
+  alias: "아리아 2",
+  cable:
+    "기본 케이블의 교체식 플러그 중 3.5 mm를 장착하고 같은 크기의 단자에 꽂아요.",
+  separateAdapter: true,
+  type: "인이어 · 싱글 다이내믹",
+  ohms: 33,
+  sensitivity: 122,
+  unit: "V",
+  frequency: "1 kHz",
+  plug: 3.5,
+  initial: "moonriver",
+  source: "https://moondroplab.com/en/products/aria2",
+  tip: "감도 122 dB는 1 mW가 아니라 1 V 기준이에요. 이어팁이 잘 밀착돼야 저음이 제대로 나요. 소리가 가볍다면 음량을 올리기 전에 양쪽 팁 크기를 바꿔 보세요.",
+};
+
+export const dt770Limited = {
+  name: "beyerdynamic DT 770 PRO X Limited Edition",
+  alias: "베이어다이나믹 770 100주년 한정판",
+  cable:
+    "3핀 미니 XLR을 왼쪽 이어컵에 잠길 때까지 꽂아요. 반대쪽 6.35 mm 나사식 젠더를 돌려 빼고 3.5 mm 플러그를 연결해요. 공통 접지인 기본 케이블에는 4.4 mm 변환 젠더를 쓰지 마세요.",
+  type: "100주년 밀폐형 · STELLAR.45",
+  ohms: 48,
+  sensitivity: 98,
+  unit: "mW",
+  frequency: "500 Hz",
+  plug: 3.5,
+  initial: "moonriver",
+  source: "https://api.beyerdynamic.de/amfile/file/download/file/1742/",
+  tip: "일반 DT 770 PRO 80 Ω과 다른 모델이에요. 100주년판은 48 Ω에 분리형 3핀 미니 XLR 케이블을 써요. 안경다리나 머리카락으로 패드에 틈이 생기면 저음이 약해질 수 있어요.",
+};
+
 export const headphones = [
   {
     ...he400se,
@@ -67,6 +100,8 @@ export const headphones = [
     initial: "direct",
     tip: "먼저 노트북에 직접 연결해 보세요. 헤드폰의 최대 입력은 견딜 수 있는 한도이지, 앰프가 내야 할 출력이 아니에요.",
   },
+  aria2,
+  dt770Limited,
 ];
 
 // Only single-ended ratings at loads listed in the linked specifications.
@@ -105,6 +140,18 @@ export const outputs = {
     setup:
       "볼륨을 최소로 두고 K7을 켜세요. 입력은 USB, 출력은 PO(헤드폰), PC 소리 출력은 K7으로 맞춰요.",
   },
+  moonriver: {
+    name: "MOONRIVER 3",
+    type: "USB DAC·앰프",
+    jack: 3.5,
+    source: "https://moondroplab.com/en/products/moonriver3",
+    // These are LineOut values, not power ratings into a headphone load.
+    lineOut: "3.5 mm: 2 Vrms · 4.4 mm: 4 Vrms",
+    input:
+      "동봉된 USB-C 데이터 케이블로 PC나 휴대폰을 문리버 3의 USB 오디오 입력에 연결해요. PD 충전 단자와 구분하세요.",
+    setup:
+      "PC나 휴대폰의 소리 출력에서 USB DAC가 선택됐는지 확인해요. 문리버 3에는 독립적인 100단계 볼륨 조절기가 있어요. 재생 기기와 문리버 3 양쪽 모두 최소로 낮춰요.",
+  },
 };
 
 export function estimate(headphone, output, peak, existingPower = "") {
@@ -112,20 +159,25 @@ export function estimate(headphone, output, peak, existingPower = "") {
   if (!required) return null;
 
   const { ohms, price, plug } = headphone;
-  const rating = output.ratings
-    ? output.ratings[ohms]
-    : Number.isFinite(+existingPower) && +existingPower > 0
+  const rating =
+    output === outputs.direct &&
+    Number.isFinite(+existingPower) &&
+    +existingPower > 0
       ? +existingPower
-      : undefined;
+      : output.ratings?.[ohms];
   return {
     required,
     rating,
     meetsPeak:
       rating == null ? null : rating >= required.milliwatts * (1 - 1e-10),
-    total: price.map((amount, i) => amount + output.price[i]),
+    total:
+      price && output.price
+        ? price.map((amount, i) => amount + output.price[i])
+        : null,
     cable:
       plug === output.jack
-        ? `기본 ${plug} mm 케이블을 헤드폰 출력에 바로 꽂아요.`
-        : `기본 ${plug} mm 케이블에 동봉된 ${plug} → ${output.jack} mm 변환 젠더를 끼워 헤드폰 출력에 꽂아요.`,
+        ? (headphone.cable ??
+          `기본 ${plug} mm 케이블을 헤드폰 출력에 바로 꽂아요.`)
+        : `기본 ${plug} mm 케이블에 ${headphone.separateAdapter ? "별도의" : "동봉된"} ${plug} → ${output.jack} mm 변환 젠더를 끼워 헤드폰 출력에 꽂아요.`,
   };
 }
