@@ -198,7 +198,7 @@ body:has(dialog[open]){overflow:hidden}
   .cards{gap:16px}
   .hero{min-height:300px;padding:38px 4%}
   .hero p{font-size:16px;max-width:48%}
-  .hero:before{background-size:auto 108%;background-position:left 47%;left:34%}
+  .hero:before{background-size:cover;background-position:left 47%;left:35%;right:0}
   .art{height:138px}
   .card-detail{padding:18px}
   .card-detail h3{font-size:19px}
@@ -210,9 +210,9 @@ body:has(dialog[open]){overflow:hidden}
   .header{height:auto;flex-wrap:wrap;padding-top:12px;row-gap:6px}
   nav{order:3;height:49px;width:100%;justify-content:space-between;gap:8px}
   .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .hero:before{background-size:auto 87%;left:33%;background-color:#131315}
-  .hero:after{background:linear-gradient(90deg,#191919 33%,#191919e0 45%,transparent 75%),linear-gradient(0deg,#191919 6%,transparent 25%,transparent 77%,#191919 94%)}
-  .hero h1{font-size:32px;max-width:66%}
+  .hero:before{inset:5% 0 5% 38%;background-position:25% center}
+  .hero:after{background:linear-gradient(90deg,#191919 38%,#191919ee 48%,transparent 72%),linear-gradient(0deg,#191919 6%,transparent 25%,transparent 77%,#191919 94%)}
+  .hero h1{font-size:4vw;max-width:56%}
   .hero p{max-width:53%}
   .hero-actions{margin-top:24px}
   .primary{font-size:16px;min-height:47px;padding:0 21px}
@@ -273,5 +273,9 @@ body:has(dialog[open]){overflow:hidden}
   .dialog-inner .row{gap:5px}
   .search{padding:12px 9px}
   .search input::placeholder{font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+  main.narrow, main>.narrow{animation:enter .18s ease-out}
+  @keyframes enter{from{opacity:.65;transform:translateY(3px)}}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

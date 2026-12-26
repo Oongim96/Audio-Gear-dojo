@@ -1,5 +1,5 @@
 import {useContext,useEffect,useState} from 'react'
-import {ArrowLeft,ArrowRight,BookOpen,Check,ChevronRight,CircleCheck,Clock3,Lightbulb,Play,RotateCcw,Signal} from 'lucide-react'
+import {ArrowLeft,ArrowRight,ArrowUpRight,BookOpen,Check,ChevronRight,CircleCheck,Clock3,Lightbulb,Play,RotateCcw,Signal} from 'lucide-react'
 import {chapters} from './course'
 import Artwork from './Artwork'
 import {Study,Save,Flow,Title,lessons,lessonId,pad} from './shared'
@@ -79,6 +79,13 @@ function Chapter({index}){
   </section>
 }
 
+const references = {
+  3: ['WHO · 안전한 청취 습관', 'https://www.who.int/news-room/questions-and-answers/item/deafness-and-hearing-loss-safe-listening'],
+  9: ['Audeze · 감도, 임피던스와 앰프 출력', 'https://www.audeze.com/blogs/technology-and-innovation/sensitivity-impedance-and-amplifier-power'],
+  19: ['Focusrite · 직접 모니터링', 'https://support.focusrite.com/hc/en-gb/articles/207546305-What-is-direct-monitoring'],
+  21: ['Genelec · 모니터 스피커 배치', 'https://www.genelec.com/monitor-placement'],
+}
+
 export function Lesson({id}){
   const {done,visit,complete}=useContext(Study)
   const [choice,choose]=useState(null)
@@ -86,7 +93,7 @@ export function Lesson({id}){
   useEffect(()=>{visit(id)},[id,visit])
   const correct=choice===item.answer
   const next=lessons.findIndex((_,i)=>!done.includes(i))
-  const destination=id+1<lessons.length?id+1:next
+  const destination=lessons.findIndex((_,i)=>i>id&&!done.includes(i))
   const courseDone=next===-1
   return <article className="reader narrow">
     <div className="row">
@@ -110,7 +117,8 @@ export function Lesson({id}){
     </section>
     <div className="row lesson-nav">
       {id>0?<a href={`#lesson/${id-1}`}><ArrowLeft size={16}/>이전 레슨</a>:<span/>}
-      {done.includes(id)?<a className="primary" href={courseDone?'#me':`#lesson/${destination}`}>{courseDone?'완료 기록 보기':destination<id?'남은 레슨 보기':'다음 레슨'}<ArrowRight size={18}/></a>:<small>정답을 맞히면 완료로 기록돼요.</small>}
+      {done.includes(id)?<a className="primary" href={courseDone?'#me':`#lesson/${destination<0?next:destination}`}>{courseDone?'완료 기록 보기':destination===id+1?'다음 레슨':'남은 레슨 보기'}<ArrowRight size={18}/></a>:<small>정답을 맞히면 완료로 기록돼요.</small>}
     </div>
+    {references[id]&&<p><a className="back" target="_blank" rel="noreferrer" href={references[id][1]}>더 읽기 · {references[id][0]} (영문)<ArrowUpRight size={16}/></a></p>}
   </article>
 }
