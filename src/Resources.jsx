@@ -3,10 +3,10 @@ import { Check, Info, Search } from "lucide-react";
 import { categories } from "./gear";
 import { glossary, requiredOutput, setups } from "./audio";
 import { Title, Flow, includes, Save } from "./shared";
-import Listening from "./Listening";
-import Matching from "./Matching";
+import Listening from "./Listening.jsx";
+import Matching from "./Matching.jsx";
 import { headphones } from "./matching";
-import Measurements from "./Measurements";
+import Measurements from "./Measurements.jsx";
 import { brands } from "./brands";
 
 function Tabs({ items, selected, base }) {

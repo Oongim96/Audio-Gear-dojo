@@ -5,7 +5,7 @@ import "pretendard/dist/web/variable/pretendardvariable.css";
 import "./style.css";
 import { Home, Lesson, Curriculum, Progress } from "./Learning";
 import { Lab, Gear, Glossary } from "./Resources";
-import Brands from "./Brands";
+import Brands from "./Brands.jsx";
 import { brands } from "./brands";
 import { chapters } from "./course";
 import { categories } from "./gear";

@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { chapters, advancedStart } from "./course";
 import Artwork from "./Artwork";
-import Measurements from "./Measurements";
+import Measurements from "./Measurements.jsx";
 import { Study, Save, Flow, Title, lessons, lessonId, pad } from "./shared";
 
 function chapterProgress(c, done) {
