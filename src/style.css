@@ -198,7 +198,8 @@ body:has(dialog[open]){overflow:hidden}
   .cards{gap:16px}
   .hero{min-height:300px;padding:38px 4%}
   .hero p{font-size:16px;max-width:48%}
-  .hero:before{background-size:cover;background-position:left 47%;left:35%;right:0}
+  .hero:before{background-size:cover;background-position:left 47%;left:38%;right:0}
+  .hero h1{font-size:3.5vw}
   .art{height:138px}
   .card-detail{padding:18px}
   .card-detail h3{font-size:19px}
@@ -275,7 +276,7 @@ body:has(dialog[open]){overflow:hidden}
   .search input::placeholder{font-size:14px}
 }
 @media(prefers-reduced-motion:no-preference){
-  main.narrow, main>.narrow{animation:enter .18s ease-out}
+  main>.narrow{animation:enter .18s ease-out}
   @keyframes enter{from{opacity:.65;transform:translateY(3px)}}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
