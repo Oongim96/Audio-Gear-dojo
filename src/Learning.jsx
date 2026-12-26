@@ -1,124 +1,347 @@
-import {useContext,useEffect,useState} from 'react'
-import {ArrowLeft,ArrowRight,ArrowUpRight,BookOpen,Check,ChevronRight,CircleCheck,Clock3,Lightbulb,Play,RotateCcw,Signal} from 'lucide-react'
-import {chapters} from './course'
-import Artwork from './Artwork'
-import {Study,Save,Flow,Title,lessons,lessonId,pad} from './shared'
+import { useContext, useEffect, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Check,
+  ChevronRight,
+  CircleCheck,
+  Clock3,
+  Lightbulb,
+  Play,
+  RotateCcw,
+  Signal,
+} from "lucide-react";
+import { chapters } from "./course";
+import Artwork from "./Artwork";
+import { Study, Save, Flow, Title, lessons, lessonId, pad } from "./shared";
 
-function chapterProgress(c,done){
-  return lessons.filter((item,i)=>item.c===c && done.includes(i)).length
+function chapterProgress(c, done) {
+  return lessons.filter((item, i) => item.c === c && done.includes(i)).length;
 }
 
-export function Home(){
-  const {done,resume,last}=useContext(Study)
-  const lesson=lessons[resume]
-  const finished=done.length===lessons.length
-  return <>
-    <section className="hero">
-      <div className="eyebrow mono"><span>CHAPTER {pad(lesson.c+1)}</span><i/> LESSON {pad(lesson.l+1)}</div>
-      <h1 className={lesson.title.length>17?'long':''}>{finished?'모든 레슨을 마쳤어요!':lesson.title}</h1>
-      <p>{finished?'어려웠던 개념을 다시 살펴보고 내 장비에 적용해 보세요.':resume===0?<>음원부터 DAC, 앰프, 헤드폰까지.<br/>소리가 전달되는 과정을 한 단계씩 알아보세요.</>:lesson.lead}</p>
-      <div className="hero-actions">
-        <a href={`#lesson/${resume}`} className="primary"><Play fill="currentColor" size={17}/>{finished?'다시 복습하기':last===null && !done.length?'학습 시작하기':'이어서 학습하기'}</a>
-        <span><Clock3 size={17}/>약 5분</span>
+export function Home() {
+  const { done, resume, last } = useContext(Study);
+  const lesson = lessons[resume];
+  const finished = done.length === lessons.length;
+  return (
+    <>
+      <section className="hero">
+        <div className="eyebrow mono">
+          <span>CHAPTER {pad(lesson.c + 1)}</span>
+          <i /> LESSON {pad(lesson.l + 1)}
+        </div>
+        <h1 className={lesson.title.length > 17 ? "long" : ""}>
+          {finished ? "모든 레슨을 마쳤어요!" : lesson.title}
+        </h1>
+        <p>
+          {finished ? (
+            "어려웠던 개념을 다시 살펴보고 내 장비에 적용해 보세요."
+          ) : resume === 0 ? (
+            <>
+              음원부터 DAC, 앰프, 헤드폰까지.
+              <br />
+              소리가 전달되는 과정을 한 단계씩 알아보세요.
+            </>
+          ) : (
+            lesson.lead
+          )}
+        </p>
+        <div className="hero-actions">
+          <a href={`#lesson/${resume}`} className="primary">
+            <Play fill="currentColor" size={17} />
+            {finished
+              ? "다시 복습하기"
+              : last === null && !done.length
+                ? "학습 시작하기"
+                : "이어서 학습하기"}
+          </a>
+          <span>
+            <Clock3 size={17} />약 5분
+          </span>
+        </div>
+      </section>
+      <div className="section-bar">
+        <h2>학습 커리큘럼</h2>
+        <a href="#course">
+          전체 보기 <ChevronRight size={17} />
+        </a>
+      </div>
+      <div className="cards">
+        {chapters.map(({ title, lessons }, i) => {
+          const count = chapterProgress(i, done);
+          return (
+            <article className={`card c${i}`} key={title}>
+              <a href={`#chapter/${i}`}>
+                <div className="art">
+                  <div className="mono">CHAPTER {pad(i + 1)}</div>
+                  <Artwork index={i} />
+                </div>
+                <div className="card-detail">
+                  <h3>{title}</h3>
+                  <div className="meta">
+                    <span>
+                      <BookOpen />
+                      {lessons.length}개 레슨
+                    </span>
+                    <i />
+                    <span>
+                      <Clock3 />
+                      {lessons.length * 5}분
+                    </span>
+                    {count === lessons.length ? (
+                      <span className="success">
+                        <CircleCheck />
+                        완료
+                      </span>
+                    ) : (
+                      <span className="level">
+                        <Signal />
+                        {i < 2 ? "입문" : i < 4 ? "기초" : "응용"}
+                      </span>
+                    )}
+                  </div>
+                  <progress
+                    value={count}
+                    max={lessons.length}
+                    aria-label={`${title} 진도`}
+                  />
+                </div>
+              </a>
+              <Save link={`chapter/${i}`} />
+            </article>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+export function Progress() {
+  const { done, resume } = useContext(Study);
+  return (
+    <section className="panel progress">
+      <div className="row">
+        <h3>전체 학습 진도</h3>
+        <b>{Math.round((done.length * 100) / lessons.length)}%</b>
+      </div>
+      <progress
+        value={done.length}
+        max={lessons.length}
+        aria-label="전체 학습 진도"
+      />
+      <div className="row">
+        <span>
+          {done.length} / {lessons.length} 레슨 완료
+        </span>
+        <a href={`#lesson/${resume}`}>
+          {done.length === lessons.length
+            ? "다시 복습하기"
+            : done.length
+              ? "이어서 학습하기"
+              : "학습 시작하기"}{" "}
+          <ArrowRight size={17} />
+        </a>
       </div>
     </section>
-    <div className="section-bar">
-      <h2>학습 커리큘럼</h2>
-      <a href="#course">전체 보기 <ChevronRight size={17}/></a>
+  );
+}
+export function Curriculum({ index }) {
+  return (
+    <div className="narrow">
+      {index === undefined ? (
+        <>
+          <Title label="Curriculum" title="커리큘럼">
+            6개 챕터 · 24개 레슨 · 약 2시간
+          </Title>
+          <Progress />
+        </>
+      ) : (
+        <a href="#course" className="back">
+          <ArrowLeft size={17} /> 전체 커리큘럼
+        </a>
+      )}
+      {chapters.map(
+        (_, i) =>
+          (index === undefined || index === i) && <Chapter key={i} index={i} />,
+      )}
     </div>
-    <div className="cards">
-      {chapters.map(({title,lessons},i)=>{
-        const count=chapterProgress(i,done)
-        return <article className={`card c${i}`} key={title}>
-          <a href={`#chapter/${i}`}>
-            <div className="art"><div className="mono">CHAPTER {pad(i+1)}</div><Artwork index={i}/></div>
-            <div className="card-detail">
-              <h3>{title}</h3>
-              <div className="meta">
-                <span><BookOpen/>{lessons.length}개 레슨</span><i/><span><Clock3/>{lessons.length*5}분</span>
-                {count===lessons.length?<span className="success"><CircleCheck/>완료</span>:<span className="level"><Signal/>{i<2?'입문':i<4?'기초':'응용'}</span>}
-              </div>
-              <progress value={count} max={lessons.length} aria-label={`${title} 진도`}/>
-            </div>
+  );
+}
+function Chapter({ index }) {
+  const { done } = useContext(Study);
+  const chapter = chapters[index];
+  return (
+    <section className={`panel chapter c${index}`}>
+      <div className="row">
+        <span className="mono">CHAPTER {pad(index + 1)}</span>
+        <Save link={`chapter/${index}`} />
+      </div>
+      <h2>{chapter.title}</h2>
+      <p>{chapter.intro}</p>
+      {chapter.lessons.map(({ title }, i) => {
+        const id = lessonId(index, i);
+        return (
+          <a key={id} href={`#lesson/${id}`} className="lesson-link">
+            {done.includes(id) ? (
+              <CircleCheck className="success" aria-label="학습 완료" />
+            ) : (
+              <small>{pad(i + 1)}</small>
+            )}
+            {title}
+            <ChevronRight size={18} />
           </a>
-          <Save link={`chapter/${i}`}/>
-        </article>
+        );
       })}
-    </div>
-  </>
-}
-
-export function Progress(){
-  const {done,resume}=useContext(Study)
-  return <section className="panel progress">
-    <div className="row"><h3>전체 학습 진도</h3><b>{Math.round(done.length*100/lessons.length)}%</b></div>
-    <progress value={done.length} max={lessons.length} aria-label="전체 학습 진도"/>
-    <div className="row"><span>{done.length} / {lessons.length} 레슨 완료</span><a href={`#lesson/${resume}`}>{done.length===lessons.length?'다시 복습하기':done.length?'이어서 학습하기':'학습 시작하기'} <ArrowRight size={17}/></a></div>
-  </section>
-}
-export function Curriculum({index}){
-  return <div className="narrow">
-    {index===undefined?<><Title label="Curriculum" title="커리큘럼">6개 챕터 · 24개 레슨 · 약 2시간</Title><Progress/></>:<a href="#course" className="back"><ArrowLeft size={17}/> 전체 커리큘럼</a>}
-    {chapters.map((_,i)=>(index===undefined||index===i)&&<Chapter key={i} index={i}/>)}
-  </div>
-}
-function Chapter({index}){
-  const {done}=useContext(Study)
-  const chapter=chapters[index]
-  return <section className={`panel chapter c${index}`}>
-    <div className="row"><span className="mono">CHAPTER {pad(index+1)}</span><Save link={`chapter/${index}`}/></div>
-    <h2>{chapter.title}</h2><p>{chapter.intro}</p>
-    {chapter.lessons.map(({title},i)=>{
-      const id=lessonId(index,i)
-      return <a key={id} href={`#lesson/${id}`} className="lesson-link">
-        {done.includes(id)?<CircleCheck className="success" aria-label="학습 완료"/>:<small>{pad(i+1)}</small>}
-        {title}
-        <ChevronRight size={18}/>
-      </a>
-    })}
-  </section>
+    </section>
+  );
 }
 
 const references = {
-  3: ['WHO · 안전한 청취 습관', 'https://www.who.int/news-room/questions-and-answers/item/deafness-and-hearing-loss-safe-listening'],
-  9: ['Audeze · 감도, 임피던스와 앰프 출력', 'https://www.audeze.com/blogs/technology-and-innovation/sensitivity-impedance-and-amplifier-power'],
-  19: ['Focusrite · 직접 모니터링', 'https://support.focusrite.com/hc/en-gb/articles/207546305-What-is-direct-monitoring'],
-  21: ['Genelec · 모니터 스피커 배치', 'https://www.genelec.com/monitor-placement'],
-}
+  3: [
+    "WHO · 안전한 청취 습관",
+    "https://www.who.int/news-room/questions-and-answers/item/deafness-and-hearing-loss-safe-listening",
+  ],
+  9: [
+    "Audeze · 감도, 임피던스와 앰프 출력",
+    "https://www.audeze.com/blogs/technology-and-innovation/sensitivity-impedance-and-amplifier-power",
+  ],
+  19: [
+    "Focusrite · 직접 모니터링",
+    "https://support.focusrite.com/hc/en-gb/articles/207546305-What-is-direct-monitoring",
+  ],
+  21: [
+    "Genelec · 모니터 스피커 배치",
+    "https://www.genelec.com/monitor-placement",
+  ],
+};
 
-export function Lesson({id}){
-  const {done,visit,complete}=useContext(Study)
-  const [choice,choose]=useState(null)
-  const item=lessons[id]
-  useEffect(()=>{visit(id)},[id,visit])
-  const correct=choice===item.answer
-  const next=lessons.findIndex((_,i)=>!done.includes(i))
-  const destination=lessons.findIndex((_,i)=>i>id&&!done.includes(i))
-  const courseDone=next===-1
-  return <article className="reader narrow">
-    <div className="row">
-      <a className="back" href={`#chapter/${item.c}`}><ArrowLeft size={17}/>{chapters[item.c].title}</a>
-      <Save link={`lesson/${id}`}/>
-    </div>
-    <Title label={`CHAPTER ${pad(item.c+1)}  /  LESSON ${pad(item.l+1)}`} title={item.title}>{item.lead}</Title>
-    <Flow items={item.flow}/>
-    {item.steps.map(([title,body],i)=><section key={title}><h2><span>{pad(i+1)}</span>{title}</h2><p>{body}</p></section>)}
-    <aside><Lightbulb size={20}/>{item.tip}</aside>
-    {[2,4,5].includes(item.c)&&<a className="related" href={item.c===2?'#lab':'#lab/setup'}>{item.c===2?'출력 계산기로 실습하기':'연결 체크리스트 열기'}<ArrowRight size={17}/></a>}
-    <section className="panel quiz">
-      <div className="mono">CHECK POINT</div>
-      <h3>{item.question}</h3>
-      {item.choices.map((text,i)=><button key={text} aria-pressed={choice===i} className={choice===i?correct?'right':'wrong':''} disabled={correct} onClick={()=>{
-        choose(i)
-        if(i===item.answer)complete(id)
-      }}><span>{i+1}</span>{text}{choice===i&&correct&&<Check size={18}/>}</button>)}
-      <div aria-live="polite">{choice!==null&&<p><strong>{correct?'정답이에요! 레슨을 완료했어요.':'다시 생각해 보세요.'}</strong>{item.explanation}</p>}</div>
-      {correct&&<button className="retry" onClick={()=>choose(null)}><RotateCcw size={16}/> 다시 풀기</button>}
-    </section>
-    <div className="row lesson-nav">
-      {id>0?<a href={`#lesson/${id-1}`}><ArrowLeft size={16}/>이전 레슨</a>:<span/>}
-      {done.includes(id)?<a className="primary" href={courseDone?'#me':`#lesson/${destination<0?next:destination}`}>{courseDone?'완료 기록 보기':destination===id+1?'다음 레슨':'남은 레슨 보기'}<ArrowRight size={18}/></a>:<small>정답을 맞히면 완료로 기록돼요.</small>}
-    </div>
-    {references[id]&&<p><a className="back" target="_blank" rel="noreferrer" href={references[id][1]}>더 읽기 · {references[id][0]} (영문)<ArrowUpRight size={16}/></a></p>}
-  </article>
+export function Lesson({ id }) {
+  const { done, visit, complete } = useContext(Study);
+  const [choice, choose] = useState(null);
+  const item = lessons[id];
+  useEffect(() => {
+    visit(id);
+  }, [id, visit]);
+  const correct = choice === item.answer;
+  const next = lessons.findIndex((_, i) => !done.includes(i));
+  const destination = lessons.findIndex((_, i) => i > id && !done.includes(i));
+  const courseDone = next === -1;
+  return (
+    <article className="reader narrow">
+      <div className="row">
+        <a className="back" href={`#chapter/${item.c}`}>
+          <ArrowLeft size={17} />
+          {chapters[item.c].title}
+        </a>
+        <Save link={`lesson/${id}`} />
+      </div>
+      <Title
+        label={`CHAPTER ${pad(item.c + 1)}  /  LESSON ${pad(item.l + 1)}`}
+        title={item.title}
+      >
+        {item.lead}
+      </Title>
+      <Flow items={item.flow} />
+      {item.steps.map(([title, body], i) => (
+        <section key={title}>
+          <h2>
+            <span>{pad(i + 1)}</span>
+            {title}
+          </h2>
+          <p>{body}</p>
+        </section>
+      ))}
+      <aside>
+        <Lightbulb size={20} />
+        {item.tip}
+      </aside>
+      {[2, 4, 5].includes(item.c) && (
+        <a className="related" href={item.c === 2 ? "#lab" : "#lab/setup"}>
+          {item.c === 2 ? "출력 계산기로 실습하기" : "연결 체크리스트 열기"}
+          <ArrowRight size={17} />
+        </a>
+      )}
+      <section className="panel quiz">
+        <div className="mono">CHECK POINT</div>
+        <h3>{item.question}</h3>
+        {item.choices.map((text, i) => (
+          <button
+            key={text}
+            aria-pressed={choice === i}
+            className={choice === i ? (correct ? "right" : "wrong") : ""}
+            disabled={correct}
+            onClick={() => {
+              choose(i);
+              if (i === item.answer) complete(id);
+            }}
+          >
+            <span>{i + 1}</span>
+            {text}
+            {choice === i && correct && <Check size={18} />}
+          </button>
+        ))}
+        <div aria-live="polite">
+          {choice !== null && (
+            <p>
+              <strong>
+                {correct
+                  ? "정답이에요! 레슨을 완료했어요."
+                  : "다시 생각해 보세요."}
+              </strong>
+              {item.explanation}
+            </p>
+          )}
+        </div>
+        {correct && (
+          <button className="retry" onClick={() => choose(null)}>
+            <RotateCcw size={16} /> 다시 풀기
+          </button>
+        )}
+      </section>
+      <div className="row lesson-nav">
+        {id > 0 ? (
+          <a href={`#lesson/${id - 1}`}>
+            <ArrowLeft size={16} />
+            이전 레슨
+          </a>
+        ) : (
+          <span />
+        )}
+        {done.includes(id) ? (
+          <a
+            className="primary"
+            href={
+              courseDone
+                ? "#me"
+                : `#lesson/${destination < 0 ? next : destination}`
+            }
+          >
+            {courseDone
+              ? "완료 기록 보기"
+              : destination === id + 1
+                ? "다음 레슨"
+                : "남은 레슨 보기"}
+            <ArrowRight size={18} />
+          </a>
+        ) : (
+          <small>정답을 맞히면 완료로 기록돼요.</small>
+        )}
+      </div>
+      {references[id] && (
+        <p>
+          <a
+            className="back"
+            target="_blank"
+            rel="noreferrer"
+            href={references[id][1]}
+          >
+            더 읽기 · {references[id][0]} (영문)
+            <ArrowUpRight size={16} />
+          </a>
+        </p>
+      )}
+    </article>
+  );
 }
