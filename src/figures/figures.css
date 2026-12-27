@@ -1,0 +1,162 @@
+.lesson-figure {
+  margin: 24px 0;
+  border-radius: 16px;
+  border: 1px solid #343940;
+  background-color: #16191c;
+  background-image:
+    linear-gradient(#8999aa0b 1px, transparent 1px),
+    linear-gradient(90deg, #8999aa0b 1px, transparent 1px);
+  background-size: 24px 24px;
+  overflow: hidden;
+}
+.lesson-figure[aria-busy] {
+  height: 300px;
+}
+.lesson-figure > svg {
+  width: 100%;
+  max-width: 540px;
+  display: block;
+  margin: 8px auto;
+  fill: none;
+  stroke: #ff9668;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.lesson-figure svg text {
+  fill: #f1f2f5;
+  stroke: none;
+  font-size: 13px;
+  font-weight: 560;
+  text-anchor: middle;
+}
+.lesson-figure figcaption {
+  padding: 14px 22px;
+  border-top: 1px solid #343940;
+  font-size: 15px;
+  line-height: 1.65;
+  color: #c2c8d0;
+  background: #1c2025;
+}
+.figure-body {
+  padding: 22px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: #d4d4d9;
+}
+.figure-body strong {
+  display: block;
+  font-size: 19px;
+  color: white;
+  margin-bottom: 6px;
+}
+.figure-body b {
+  color: #ffab88;
+}
+.figure-toggle,
+.sound-scale {
+  display: flex;
+  gap: 8px;
+  margin: 18px 0;
+}
+.figure-body button {
+  flex: 1;
+  min-height: 44px;
+  background: #20252a;
+  border: 1px solid #3b424c;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.sound-scale button {
+  display: grid;
+  justify-items: center;
+  padding: 14px 6px;
+  gap: 4px;
+  font-size: 14px;
+}
+.sound-scale b {
+  font-size: 18px;
+}
+.figure-body button:is(:hover, [aria-pressed="true"]) {
+  color: #ffd1bd;
+  background: #39261e;
+  border-color: var(--accent);
+}
+.figure-body button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.figure-reading {
+  display: grid;
+  grid-template-columns: 6em 1fr 5.5em;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0;
+  font-variant-numeric: tabular-nums;
+}
+.figure-reading b {
+  text-align: right;
+}
+.figure-reading span,
+.figure-reading i {
+  display: block;
+  background-color: #2f353c;
+  border-radius: 4px;
+  height: 12px;
+}
+.figure-reading i {
+  background-color: #ff9668;
+}
+.figure-reading + .figure-reading {
+  margin-bottom: 20px;
+}
+.figure-reading + .figure-reading i {
+  background-color: #62d9c2;
+}
+.figure-reading + .figure-reading b {
+  color: #62d9c2;
+}
+.power-steps {
+  display: grid;
+  grid-template-columns: 6em repeat(4, 1fr);
+  gap: 4px;
+  margin: 8px 0;
+  font-size: clamp(13px, 2vw, 16px);
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.power-steps:not([role]) span + span {
+  grid-column: 2 / -1;
+  color: #bcc5cc;
+  text-align: center;
+}
+.power-steps[role] > :not(:first-child) {
+  padding: 6px 0;
+  background: #252a30;
+  text-align: center;
+  border-radius: 6px;
+}
+.power-steps[role] b {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.power-steps[role] + .power-steps b {
+  color: #62d9c2;
+}
+@media (max-width: 540px) {
+  .figure-body,
+  .lesson-figure figcaption {
+    padding: 15px;
+    font-size: 15px;
+  }
+  .sound-scale {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .figure-toggle {
+    gap: 4px;
+  }
+  .figure-toggle button,
+  .figure-reading {
+    font-size: 14px;
+  }
+}

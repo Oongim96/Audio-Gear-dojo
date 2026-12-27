@@ -16,6 +16,29 @@ test("32 Ω planar example matches chapter 3", () => {
   near(milliamps, 17.67766953);
 });
 
+test("a 10 dB change in peak or sensitivity changes power tenfold", () => {
+  for (const peak of [80, 90, 100]) {
+    const low = requiredOutput({ ...example, peak });
+    const high = requiredOutput({ ...example, peak, sensitivity: 100 });
+    near(low.milliwatts, 10 ** ((peak - 90) / 10));
+    near(low.milliwatts, high.milliwatts * 10);
+  }
+});
+
+test("at the same 1 mW, higher impedance trades current for voltage", () => {
+  let previous;
+  for (const ohms of [16, 32, 80, 300]) {
+    const result = requiredOutput({ ...example, peak: 90, ohms });
+    near(result.milliwatts, 1);
+    near(result.volts * result.milliamps, 1);
+    if (previous) {
+      assert.ok(result.volts > previous.volts);
+      assert.ok(result.milliamps < previous.milliamps);
+    }
+    previous = result;
+  }
+});
+
 test("sensitivity referenced to 1 V uses a voltage ratio", () => {
   const result = requiredOutput({
     ohms: "300",
@@ -70,7 +93,11 @@ test("every chapter and lesson has material, a signal flow and a complete quiz",
           lesson.explanation,
       );
       assert.ok(lesson.flow.length >= 2);
-      assert.equal(lesson.steps.length, 3);
+      assert.ok(lesson.steps.length >= 3);
+      if (lesson.detail) {
+        assert.equal(lesson.detail.length, 2);
+        assert.ok(lesson.detail.every(Boolean));
+      }
       assert.ok(lesson.steps.every(([title, body]) => title && body));
       assert.equal(new Set(lesson.choices).size, 3);
       assert.ok(lesson.choices[lesson.answer]);
