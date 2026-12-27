@@ -12,6 +12,9 @@
 .lesson-figure[aria-busy] {
   height: 300px;
 }
+.diagram-zoom {
+  display: none;
+}
 .lesson-figure > svg {
   width: 100%;
   max-width: 540px;
@@ -143,6 +146,28 @@
   color: #62d9c2;
 }
 @media (max-width: 540px) {
+  .diagram-zoom {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin: 0 0 0 auto;
+    min-height: 44px;
+    font-size: 14px;
+    color: #ffab88;
+  }
+  .diagram .lesson-figure {
+    margin-top: 0;
+  }
+  .diagram.enlarged .lesson-figure {
+    overflow-x: auto;
+  }
+  .diagram.enlarged .lesson-figure > svg {
+    width: 540px;
+  }
+  .diagram.enlarged figcaption {
+    position: sticky;
+    left: 0;
+  }
   .figure-body,
   .lesson-figure figcaption {
     padding: 15px;

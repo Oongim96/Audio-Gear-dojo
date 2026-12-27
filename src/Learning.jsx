@@ -12,6 +12,8 @@ import {
   Play,
   RotateCcw,
   Signal,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import { chapters, advancedStart } from "./course";
 import Artwork from "./Artwork";
@@ -25,10 +27,29 @@ const Foundation = lazy(() => import("./figures/Foundation.jsx"));
 const Advanced = lazy(() => import("./figures/Advanced.jsx"));
 
 function Illustration({ id }) {
+  const [zoom, setZoom] = useState(false);
+  if (id === 3) return <Basics id={id} />;
+  if (id === 24) return <Measurements lesson={id} />;
+  const ZoomIcon = zoom ? ZoomOut : ZoomIn;
+  return (
+    <div className={`diagram${zoom ? " enlarged" : ""}`}>
+      <button
+        className="diagram-zoom"
+        aria-pressed={zoom}
+        onClick={() => setZoom(!zoom)}
+      >
+        <ZoomIcon size={18} aria-hidden />
+        {zoom ? "원래 크기로 · 그림을 좌우로 밀어 보세요" : "그림 확대"}
+      </button>
+      <DiagramContent id={id} />
+    </div>
+  );
+}
+
+function DiagramContent({ id }) {
   if (id < 4) return <Basics id={id} />;
   if (id === 8) return <Coil />;
   if (id === 9) return <Drum />;
-  if (id === 24) return <Measurements lesson={id} />;
   const Diagram = id < 24 ? Foundation : Advanced;
   return (
     <Suspense fallback={<div className="lesson-figure" aria-busy="true" />}>
@@ -383,7 +404,7 @@ export function Lesson({ id }) {
                   ? "정답이에요! 레슨을 완료했어요."
                   : "다시 생각해 보세요."}
               </strong>
-              {item.explanation}
+              {correct ? item.explanation : (item.hint ?? item.explanation)}
             </p>
           )}
         </div>
