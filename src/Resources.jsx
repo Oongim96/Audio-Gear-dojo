@@ -6,7 +6,8 @@ import { Title, Flow, includes, Save, Checklist } from "./shared";
 import { SetupLink } from "./Moonriver.jsx";
 import Listening from "./Listening.jsx";
 import Matching from "./Matching.jsx";
-import { headphones } from "./matching";
+import { aria2, dt770Limited, headphones } from "./matching";
+import { PeakGuide, PowerGuide } from "./PowerGuide.jsx";
 import Measurements from "./Measurements.jsx";
 import { brands } from "./brands";
 
@@ -202,45 +203,73 @@ export function Lab({ page, model }) {
 
 const examples = [
   { name: "저감도 평판형", ohms: 32, sensitivity: 90, unit: "mW" },
+  { ...aria2, name: "아리아 2" },
+  { ...dt770Limited, name: "770 100주년" },
   { name: "고임피던스형", ohms: 300, sensitivity: 103, unit: "V" },
   { name: "고감도 이어폰", ohms: 16, sensitivity: 110, unit: "mW" },
 ];
 const display = (n) =>
-  Number(n.toPrecision(4)).toLocaleString("ko-KR", {
-    maximumSignificantDigits: 4,
-  });
+  n.toLocaleString("ko-KR", { maximumSignificantDigits: 3 });
 function Calculator() {
   const [values, setValues] = useState({
     ...examples[0],
     peak: 100,
     power: "",
   });
-  const set = (key) => (e) => setValues({ ...values, [key]: e.target.value });
+  const set = (key) => (e) =>
+    setValues({
+      ...values,
+      ...(key === "ohms" ? { power: "" } : {}),
+      [key]: e.target.value,
+    });
   const { ohms, sensitivity, unit, peak, power } = values;
   const result = requiredOutput(values);
+  const preset = examples.find(
+    (item) =>
+      item.ohms === +ohms &&
+      item.sensitivity === +sensitivity &&
+      item.unit === unit,
+  );
   const sufficient = result && Number(power) >= result.milliwatts * (1 - 1e-10);
   return (
     <>
-      <h2>헤드폰에 필요한 출력은?</h2>
+      <h2>내 장비에 필요한 출력은?</h2>
+      <PeakGuide />
       <p>
-        예시를 선택하거나 제조사 사양표에서 임피던스와 감도를 찾아 입력하세요.
-        감도의 기준 단위까지 같아야 해요.
+        처음에는 예시를 고르고 피크만 100에서 90으로 바꿔 보세요. 전력이 10분의
+        1로 줄어요. 그다음 같은 피크에서 다른 모델을 골라 비교해 보세요.
       </p>
       <div className="examples">
         {examples.map((item) => (
           <button
             key={item.name}
-            onClick={() => setValues({ ...item, peak: 100, power: "" })}
+            aria-pressed={preset === item}
+            onClick={() => setValues({ ...item, peak: peak || 100, power: "" })}
           >
             {item.name} 예시
           </button>
         ))}
       </div>
+      {preset?.source && (
+        <p>
+          {preset.name} · 감도 측정 주파수 {preset.frequency}. 다른 주파수에서
+          측정한 모델과의 차이는 참고로만 보세요.{" "}
+          <a
+            className="unit-link"
+            href={preset.source}
+            target="_blank"
+            rel="noreferrer"
+          >
+            제조사 사양 ↗
+          </a>
+        </p>
+      )}
       <div className="panel">
         <div className="fields">
           <label className="field">
             임피던스 (Ω)
             <input type="number" value={ohms} onChange={set("ohms")} />
+            <small>헤드폰 사양표의 옴 값이에요. 음질 점수는 아니에요.</small>
           </label>
           <label className="field">
             감도 기준
@@ -248,6 +277,7 @@ function Calculator() {
               <option value="mW">dB SPL / mW</option>
               <option value="V">dB SPL / V</option>
             </select>
+            <small>감도 숫자 뒤가 /mW인지 /V인지 확인해요.</small>
           </label>
           <label className="field">
             감도 (dB)
@@ -256,10 +286,12 @@ function Calculator() {
               value={sensitivity}
               onChange={set("sensitivity")}
             />
+            <small>1 {unit}를 줬을 때 나는 소리의 크기예요.</small>
           </label>
           <label className="field">
             순간 피크 (dB SPL)
             <input type="number" value={peak} onChange={set("peak")} />
+            <small>곡에서 잠깐 가장 크게 울리는 부분을 가정해요.</small>
           </label>
         </div>
         <label className="field">
@@ -271,10 +303,10 @@ function Calculator() {
             onChange={set("power")}
           />
         </label>
-        <div aria-live="polite">
+        <div>
           {result ? (
             <>
-              <div className="readout">
+              <div className="readout" aria-live="polite">
                 {[
                   ["전력", result.milliwatts, "mW"],
                   ["전압", result.volts, "Vrms"],
@@ -287,9 +319,10 @@ function Calculator() {
                   </div>
                 ))}
               </div>
-              <p>
+              <PowerGuide specs={values} peak={peak} result={result} />
+              <p role="status">
                 {power === ""
-                  ? `${ohms} Ω에서 위 전압과 전류를 모두 공급할 수 있는지 확인하세요. 다른 임피던스에서 잰 출력은 직접 비교할 수 없어요.`
+                  ? "다른 임피던스에서 잰 출력이나 라인 출력만 안다면 앰프 출력 칸은 비워 두세요. 이 정보만으로는 비교할 수 없어요."
                   : power <= 0
                     ? "앰프 출력은 0보다 큰 값으로 입력하세요."
                     : sufficient
@@ -298,7 +331,7 @@ function Calculator() {
               </p>
             </>
           ) : (
-            <p>
+            <p role="status">
               임피던스 1~5,000 Ω, 감도 50~150 dB, 순간 피크 60~115 dB SPL 범위로
               입력하세요.
             </p>
@@ -311,19 +344,12 @@ function Calculator() {
         아니에요. 실제 음압은 착용·주파수에 따라 달라져요. 볼륨 노브의 위치로
         환산하거나 큰 소리로 시험하지 마세요.
       </aside>
-      <details>
-        <summary>어떻게 계산하나요?</summary>
-        <p>
-          목표 피크에서 감도를 뺀 값을 Δ라고 해요. 1 mW 기준이면 전력(mW) =
-          10^(Δ/10), 1 V 기준이면 전압(V) = 10^(Δ/20)입니다. 공칭 임피던스를
-          저항 R로 가정하고 P(W) = V²/R, I(A) = V/R로 나머지를 구해요.
-        </p>
-        <p>
-          예를 들어 32 Ω, 90 dB/mW에서 100 dB 피크에는 약 10 mW, 0.566 V, 17.7
-          mA가 필요해요. 감도가 같다면 임피던스가 높을수록 같은 전력에 더 높은
-          전압이 필요해요.
-        </p>
-      </details>
+      <a className="related" href="#lesson/8">
+        임피던스가 높으면 더 좋을까요? →
+      </a>
+      <a className="related" href="#lesson/9">
+        감도와 필요 전력부터 다시 보기 →
+      </a>
     </>
   );
 }
