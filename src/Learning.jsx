@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { lazy, Suspense, useContext, useEffect, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,11 +12,51 @@ import {
   Play,
   RotateCcw,
   Signal,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import { chapters, advancedStart } from "./course";
 import Artwork from "./Artwork";
 import Measurements from "./Measurements.jsx";
+import Basics from "./figures/Basics.jsx";
+import { Coil, Drum, ImpedanceDemo, PowerDemo } from "./figures/Power.jsx";
+import "./figures/figures.css";
 import { Study, Save, Flow, Title, lessons, lessonId, pad } from "./shared";
+
+const Foundation = lazy(() => import("./figures/Foundation.jsx"));
+const Advanced = lazy(() => import("./figures/Advanced.jsx"));
+
+function Illustration({ id }) {
+  const [zoom, setZoom] = useState(false);
+  if (id === 3) return <Basics id={id} />;
+  if (id === 24) return <Measurements lesson={id} />;
+  const ZoomIcon = zoom ? ZoomOut : ZoomIn;
+  return (
+    <div className={`diagram${zoom ? " enlarged" : ""}`}>
+      <button
+        className="diagram-zoom"
+        aria-pressed={zoom}
+        onClick={() => setZoom(!zoom)}
+      >
+        <ZoomIcon size={18} aria-hidden />
+        {zoom ? "원래 크기로 · 그림을 좌우로 밀어 보세요" : "그림 확대"}
+      </button>
+      <DiagramContent id={id} />
+    </div>
+  );
+}
+
+function DiagramContent({ id }) {
+  if (id < 4) return <Basics id={id} />;
+  if (id === 8) return <Coil />;
+  if (id === 9) return <Drum />;
+  const Diagram = id < 24 ? Foundation : Advanced;
+  return (
+    <Suspense fallback={<div className="lesson-figure" aria-busy="true" />}>
+      <Diagram id={id} />
+    </Suspense>
+  );
+}
 
 function chapterProgress(c, done) {
   return lessons.filter((item, i) => item.c === c && done.includes(i)).length;
@@ -302,7 +342,7 @@ export function Lesson({ id }) {
       >
         {item.lead}
       </Title>
-      <Flow items={item.flow} />
+      <Illustration id={id} />
       {item.steps.map(([title, body], i) => (
         <section key={title}>
           <h2>
@@ -310,13 +350,27 @@ export function Lesson({ id }) {
             {title}
           </h2>
           <p>{body}</p>
+          {id === 8 && i === 3 && <ImpedanceDemo />}
+          {id === 9 && i === 1 && <PowerDemo />}
         </section>
       ))}
+      {item.detail && (
+        <details>
+          <summary>{item.detail[0]}</summary>
+          <p>{item.detail[1]}</p>
+        </details>
+      )}
+      <Flow items={item.flow} />
       <aside>
         <Lightbulb size={20} />
         {item.tip}
       </aside>
-      <Measurements lesson={id} />
+      {id !== 24 && <Measurements lesson={id} />}
+      {(id === 8 || id === 9) && (
+        <a className="related" href="#gear/moonriver">
+          아리아 2와 770의 음량 차이 살펴보기 <ArrowRight size={17} />
+        </a>
+      )}
       {related && (
         <a className="related" href={`#${related[0]}`}>
           {related[1]}
@@ -350,7 +404,7 @@ export function Lesson({ id }) {
                   ? "정답이에요! 레슨을 완료했어요."
                   : "다시 생각해 보세요."}
               </strong>
-              {item.explanation}
+              {correct ? item.explanation : (item.hint ?? item.explanation)}
             </p>
           )}
         </div>

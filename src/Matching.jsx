@@ -8,6 +8,7 @@ import {
   Usb,
 } from "lucide-react";
 import { estimate, headphones, outputs } from "./matching.js";
+import { PeakGuide, PowerGuide } from "./PowerGuide.jsx";
 import "./matching.css";
 
 const icons = {
@@ -119,10 +120,7 @@ export default function Matching({ selected = 0 }) {
   return (
     <div className="matching">
       <h2>장비 조합 시뮬레이터</h2>
-      <p>
-        이어폰이나 헤드폰을 고르면 예시 조합이 열려요. 연결 방식을 바꿔 출력과
-        단자를 비교해 보세요.
-      </p>
+      <PeakGuide />
       <section className="panel">
         <div className="fields">
           <label className="field">
@@ -138,7 +136,7 @@ export default function Matching({ selected = 0 }) {
           <label className="field">
             계산용 순간 피크
             <select value={peak} onChange={(e) => setPeak(+e.target.value)}>
-              {[90, 95, 100, 105].map((value) => (
+              {[80, 90, 95, 100, 105].map((value) => (
                 <option key={value} value={value}>
                   {value} dB SPL
                 </option>
@@ -174,6 +172,7 @@ export default function Matching({ selected = 0 }) {
             전류<b>{format(milliamps)}</b>mA
           </div>
         </div>
+        <PowerGuide specs={headphone} peak={peak} result={result.required} />
         <p>{headphone.tip}</p>
       </section>
       <aside>

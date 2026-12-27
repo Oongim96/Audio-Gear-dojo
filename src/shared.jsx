@@ -33,11 +33,11 @@ export const directory = [
     link: `chapter/${i}`,
     keywords: intro,
   })),
-  ...lessons.map(({ title, lead, steps }, i) => ({
+  ...lessons.map(({ title, lead, steps, detail }, i) => ({
     type: "레슨",
     title,
     link: `lesson/${i}`,
-    keywords: [lead, ...steps.flat()].join(" "),
+    keywords: [lead, ...steps.flat(), ...(detail ?? [])].join(" "),
   })),
   ...glossary.map(([term, name], i) => ({
     type: "용어",
